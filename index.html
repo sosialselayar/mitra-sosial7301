@@ -282,7 +282,7 @@ try{ const a = localStorage.getItem("mitra_area"); areaMode = a==="desa" || a===
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
-const API_URL = ""; // URL web app Apps Script (…/exec); wajib diisi bila halaman ini dipasang di GitHub Pages
+const API_URL = "https://script.google.com/macros/s/AKfycbzZYgwK_0-BNowC9SqrnrUf0UT_h6JbLTXtaegN7LiMPLj3GoJM76KQsPsJMn4Gcg0o8g/exec"; // URL web app Apps Script (…/exec); wajib diisi bila halaman ini dipasang di GitHub Pages
 const HAS_GAS = typeof google !== "undefined" && !!google.script;
 const API = (() => {
   let q = "";
