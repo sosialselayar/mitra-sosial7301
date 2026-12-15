@@ -14,6 +14,9 @@ window.addEventListener("error", function(e){
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Mitra</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -282,7 +285,7 @@ try{ const a = localStorage.getItem("mitra_area"); areaMode = a==="desa" || a===
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
-const API_URL = "https://script.google.com/macros/s/AKfycbzZYgwK_0-BNowC9SqrnrUf0UT_h6JbLTXtaegN7LiMPLj3GoJM76KQsPsJMn4Gcg0o8g/exec"; // URL web app Apps Script (…/exec); wajib diisi bila halaman ini dipasang di GitHub Pages
+const API_URL = ""; // URL web app Apps Script (…/exec); wajib diisi bila halaman ini dipasang di GitHub Pages
 const HAS_GAS = typeof google !== "undefined" && !!google.script;
 const API = (() => {
   let q = "";
