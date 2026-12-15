@@ -80,7 +80,7 @@ thead tr.f th{top:35px;height:44px;padding:4px 8px;cursor:default;font-weight:40
 .c0{left:0;width:38px;min-width:38px;max-width:38px;padding:0;text-align:center}
 .c0 input{width:16px;height:16px;cursor:pointer;accent-color:var(--ac)}
 .c1{left:38px;width:200px;min-width:200px;max-width:200px}
-.c2{left:238px;border-right:1px solid var(--bd)}
+.c2{left:calc(38px + var(--w1,200px));border-right:1px solid var(--bd)}
 thead .c0,thead .c1,thead .c2{z-index:3;background:var(--hd)}
 tbody tr:hover td{filter:var(--hov)}
 tr.sel td{box-shadow:inset 0 2px 0 var(--ac),inset 0 -2px 0 var(--ac),inset 0 0 0 9999px rgba(0,144,223,.26);font-weight:600}
@@ -92,7 +92,6 @@ tr.sel td.c0{box-shadow:inset 5px 0 0 var(--ac),inset 0 2px 0 var(--ac),inset 0 
 .chip{display:inline-block;padding:1px 9px;border-radius:99px;margin:1px 3px 1px 0;font-size:12px;font-weight:600}
 button.sv{width:100%;height:auto;min-height:28px;white-space:normal;text-align:left;background:transparent;border:0;padding:2px 4px}
 button.sv.empty{color:var(--mut);font-weight:400;white-space:nowrap}
-.lbc{min-width:170px}
 .wa{display:inline-flex;align-items:center;gap:6px;background:#25d366;color:#fff!important;text-decoration:none;padding:3px 12px;border-radius:99px;font-weight:600;font-size:12.5px}
 .wa::before{content:"💬"}
 .wa:hover{filter:brightness(1.08)}
@@ -166,6 +165,18 @@ td.nt,th.nt{min-width:300px;max-width:340px}
 .scard h3{margin:0 0 4px;font-size:15px;font-weight:800}
 .scard .sub{margin-bottom:12px}
 .cr .mn{color:var(--mut);font-size:12px;white-space:nowrap;min-width:58px;text-align:right}
+.nmx{min-width:0;display:flex;flex-direction:column}
+.lbs{display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 3px;white-space:normal}
+.lbs .chip{margin:0;padding:0 7px;font-size:10.5px}
+#pop .pt{padding:2px 8px 6px;font-size:12px;font-weight:700;color:var(--mut);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrap tbody td{-webkit-touch-callout:none}
+.rz{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;z-index:4}
+.rz::after{content:"";position:absolute;right:3px;top:25%;bottom:25%;width:2px;border-radius:2px;background:var(--bd)}
+thead th:hover .rz::after,body.rsz .rz::after{background:var(--ac)}
+body.rsz{cursor:col-resize;user-select:none}
+#areaSw button:disabled{opacity:.35}
+.apil div{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid var(--bd)}
+.apil code{font-size:12.5px;word-break:break-all}
 #toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#1b2430;color:#fff;padding:8px 16px;border-radius:99px;display:none;z-index:80}
 </style>
 </head>
@@ -176,6 +187,8 @@ td.nt,th.nt{min-width:300px;max-width:340px}
   <div class="search" data-v="list p3k"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" placeholder="Cari mitra…" autocomplete="off"></div>
   <div id="legend" data-v="list"></div>
   <select class="src" id="src" title="Sumber data" data-v="list"></select>
+  <button class="pill" id="bLbF" data-v="list" data-m="Label" title="Filter label. Tempelkan label dengan klik kanan pada baris (tekan lama di HP)">Label</button>
+  <div class="vsw" id="areaSw" data-v="list" title="Warna baris menurut wilayah"><button data-a="" class="on">Tanpa warna</button><button data-a="desa">Desa</button><button data-a="kec">Kecamatan</button></div>
   <div class="ibs">
     <button class="ib" id="bCol" title="Pilih kolom" data-v="list"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v16"/></svg></button>
     <button class="ib" id="bReset" title="Reset filter" data-v="list p3k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button>
@@ -218,9 +231,15 @@ td.nt,th.nt{min-width:300px;max-width:340px}
       </section>
       <section class="scard">
         <h3>Label khusus</h3>
-        <div class="sub">Tandai mitra tertentu dengan label. Setiap label wajib memakai warna yang berbeda.</div>
+        <div class="sub">Tandai mitra tertentu dengan label. Setiap label wajib memakai warna yang berbeda. Tempelkan dengan klik kanan pada baris mitra (tekan lama di HP).</div>
         <div id="lbList"></div>
         <div class="cr" style="margin-top:8px"><input type="color" id="newLbCol" value="#e4572e"><input class="fi" id="newLb" placeholder="Label baru, mis. Cadangan"><button id="addLb">Tambah</button></div>
+      </section>
+      <section class="scard">
+        <h3>Sambungkan aplikasi lain</h3>
+        <div class="sub">Aplikasi Apps Script lain dapat membaca data ini lewat URL berikut (hanya baca). Pasang MitraClient.gs di aplikasi tersebut.</div>
+        <div class="cr"><input class="fi" id="apiUrl" readonly placeholder="URL belum tersedia"><button id="apiCopy">Salin</button></div>
+        <div class="apil" id="apiList"></div>
       </section>
     </div>
   </div>
@@ -233,7 +252,7 @@ td.nt,th.nt{min-width:300px;max-width:340px}
 </main>
 <div class="panel" id="colp">
   <div class="ph"><span>Pilih kolom</span><button class="x" data-close="colp" title="Tutup">×</button></div>
-  <div class="pb"><button data-p="all">Semua kolom</button><button data-p="name">Hanya nama</button><button data-p="alamat">Nama + Alamat</button><button data-p="kontak">Nama + Kontak</button></div>
+  <div class="pb"><button data-p="all">Semua kolom</button><button data-p="name">Hanya nama</button><button data-p="alamat">Nama + Alamat</button><button data-p="kontak">Nama + Kontak</button><button data-p="width">Reset lebar kolom</button></div>
   <input class="fi" id="colq" placeholder="Cari kolom…" style="margin-top:10px">
   <div class="sub" style="margin-top:6px">Kolom tersembunyi tidak ikut diekspor. Nama Lengkap, Jenis Survei, Label, dan Catatan selalu tampil.</div>
   <div class="grid" id="colg"></div>
@@ -255,13 +274,26 @@ let surveys = [], assign = {}, labels = [], labelAssign = {}, notes = {};
 let sortCol = null, sortDir = 1, filters = {}, page = 0;
 let view = [], curView = "list", pTab = "Lulus PPPK", lastP3k = null;
 let popKind = "sv", popKey = null, popName = "";
-let hidden = new Set(), gq = "";
+let hidden = new Set(), gq = "", colW = {}, areaMode = "", areaMap = {}, areaC = {};
 let valCache = {}, mCol = null;       // nilai unik per kolom untuk filter pilihan ganda
 let sel = new Set(), onlySel = false; // baris yang dicentang dan mode "hanya pilihan"
+let rz = null, noSort = false, lp = null, popAt = 0;
+try{ const a = localStorage.getItem("mitra_area"); areaMode = a==="desa" || a==="kec" ? a : ""; }catch(e){}
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
-const run = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+const API_URL = ""; // URL web app Apps Script (…/exec); wajib diisi bila halaman ini dipasang di GitHub Pages
+const HAS_GAS = typeof google !== "undefined" && !!google.script;
+const API = (() => {
+  let q = "";
+  try{ q = new URLSearchParams(location.search).get("api") || ""; if(q) localStorage.setItem("mitra_api", q); q = q || localStorage.getItem("mitra_api") || ""; }catch(e){}
+  return q || API_URL;
+})();
+// POST text/plain agar browser tidak mengirim preflight CORS, yang tidak dijawab Apps Script
+const run = (fn, ...a) => HAS_GAS
+  ? new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a))
+  : fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args: a }) })
+      .then(r => r.json()).then(j => { if(!j.ok) throw new Error(j.error || "Galat server"); return j.data; });
 function toast(t){ const e=$("toast"); e.textContent=t; e.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.display="none",3500); }
 function textOn(h){ const n=parseInt(h.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255; return (r*299+g*587+b*114)/1000 > 150 ? "#111" : "#fff"; }
 const chip = s => `<span class="chip" style="background:${s.color};color:${textOn(s.color)}">${esc(s.name)}</span>`;
@@ -274,6 +306,8 @@ const p3kOf = r => String(r[P3K_COL] || "").trim() || NO_P3K;
 const vis = () => [NAME, ...cols.filter(c => c!==NAME && !hidden.has(c))];
 const keyOf = r => (r["SOBAT ID"] ? String(r["SOBAT ID"]).trim() : "") || String(r[NAME]||"").trim().toLowerCase();
 const noteOf = r => notes[keyOf(r)] || "";
+function saveWidths(){ try{ localStorage.setItem("mitra_w_"+sheet, JSON.stringify(colW)); }catch(e){} }
+function loadWidths(){ try{ colW = JSON.parse(localStorage.getItem("mitra_w_"+sheet)||"{}") || {}; }catch(e){ colW = {}; } }
 function saveHidden(){ try{ localStorage.setItem("mitra_hidden_"+sheet, JSON.stringify([...hidden])); }catch(e){} }
 function loadHidden(){ try{ const a = JSON.parse(localStorage.getItem("mitra_hidden_"+sheet)||"[]"); hidden = new Set(a.filter(c => cols.includes(c) && c!==NAME)); }catch(e){ hidden = new Set(); } }
 
@@ -292,6 +326,7 @@ const namesOf = (kind, r) => objsOf(kind, keyOf(r)).map(s => s.name);
 const getSv = r => namesOf("sv", r), getLb = r => namesOf("lb", r);
 
 async function load(name){
+  if(!HAS_GAS && !API) return;
   $("wrap").innerHTML = '<div class="msg">Memuat data dari Google Sheets…</div>';
   try{
     const d = await run("getBootstrap", name || "");
@@ -302,7 +337,7 @@ async function load(name){
     $("src").innerHTML = sheets.map(s => `<option${s===sheet?" selected":""}>${esc(s)}</option>`).join("");
     $("src").dataset.v = sheets.length > 1 ? "list" : "";
     filters = {}; sortCol = null; sortDir = 1; page = 0; valCache = {};
-    loadHidden(); renderCols(); render(); renderManage("sv"); renderManage("lb"); recapInit(); dockVis();
+    loadHidden(); loadWidths(); buildAreaColors(); paintArea(); renderCols(); render(); renderManage("sv"); renderManage("lb"); renderApi(d.apiUrl); recapInit(); dockVis();
     if(curView==="p3k") renderP3k();
   }catch(e){ $("wrap").innerHTML = `<div class="msg">Gagal memuat: ${esc(e.message||e)}</div>`; }
 }
@@ -390,37 +425,43 @@ function render(){
   $("bSel").textContent = onlySel ? "Tampilkan semua" : `Terpilih (${sel.size})`;
   $("bSel").classList.toggle("on", onlySel);
   $("selGroup").style.display = sel.size ? "" : "none";
+  const nlf = (filters[LB_COL]||[]).length;
+  $("bLbF").textContent = nlf ? `Label · ${nlf}` : "Label"; $("bLbF").classList.toggle("on", !!nlf);
   if(!rows.length){ $("wrap").innerHTML = '<div class="msg">Tidak ada mitra untuk ditampilkan. Mitra Lulus PPPK ada di tab Status P3K.</div>'; $("stat").textContent=""; $("pg").innerHTML=""; return; }
   compute();
-  const vc = vis(), head = [SV_COL, vc[0], LB_COL, ...vc.slice(1), NOTE_COL];
-  const hcls = (c, i) => [i===0 ? "c1" : i===1 ? "c2" : "", c===NOTE_COL ? "nt" : c===LB_COL ? "lbc" : ""].filter(Boolean).join(" ");
+  const vc = vis(), head = [SV_COL, ...vc, NOTE_COL];
+  const hcls = (c, i) => [i===0 ? "c1" : i===1 ? "c2" : "", c===NOTE_COL ? "nt" : ""].filter(Boolean).join(" ");
+  const wst = c => colW[c] ? `width:${colW[c]}px;min-width:${colW[c]}px;max-width:${colW[c]}px;` : "";
   const maxPage = Math.max(0, Math.ceil(view.length/PS)-1); if(page>maxPage) page = maxPage;
   let h = '<table><thead><tr><th class="c0"><input type="checkbox" id="selAll" title="Pilih semua baris hasil filter"></th>';
-  head.forEach((c,i) => h += `<th data-s="${esc(c)}" class="${hcls(c,i)}">${esc(c)}${sortCol===c?`<span class="ar">${sortDir>0?"▲":"▼"}</span>`:""}</th>`);
+  head.forEach((c,i) => h += `<th data-s="${esc(c)}" class="${hcls(c,i)}" style="${wst(c)}">${esc(c)}${sortCol===c?`<span class="ar">${sortDir>0?"▲":"▼"}</span>`:""}<span class="rz" data-rz="${esc(c)}"></span></th>`);
   h += '</tr><tr class="f"><th class="c0"></th>';
   head.forEach((c,i) => {
-    h += `<th class="${hcls(c,i)}"><button class="fi mf${(filters[c]||[]).length?" on":""}" data-m="${esc(c)}">${esc(mLabel(c))}</button></th>`;
+    h += `<th class="${hcls(c,i)}" style="${wst(c)}"><button class="fi mf${(filters[c]||[]).length?" on":""}" data-m="${esc(c)}">${esc(mLabel(c))}</button></th>`;
   });
   h += "</tr></thead><tbody>";
   const hasWA = rows.some(x => isUrl(x._wa));
   view.slice(page*PS, page*PS+PS).forEach(r => {
     const k = keyOf(r), s = objsOf("sv", k), n = s.length, lb = objsOf("lb", k), so = sel.has(k), note = noteOf(r);
-    const stl = n ? `--rt:color-mix(in srgb,${s[0].color} 26%,var(--card))` : "";
-    const stripe = n ? ` style="background-image:linear-gradient(to bottom,${s.map((x,i)=>`${x.color} ${i*100/n}% ${(i+1)*100/n}%`).join(",")});background-size:7px 100%;background-repeat:no-repeat"` : "";
-    h += `<tr${so?' class="sel"':""}${stl?` style="${stl}"`:""}><td class="c0"><input type="checkbox" class="rs" data-k="${esc(k)}"${so?" checked":""} title="Pilih baris ini"></td>`;
-    head.forEach((c,i) => {
+    const ac = areaMode ? areaMap[areaKey(r)] : "";
+    const stl = ac ? `--rt:color-mix(in srgb,${ac} 30%,var(--card))` : n ? `--rt:color-mix(in srgb,${s[0].color} 26%,var(--card))` : "";
+    const stripe = n ? `background-image:linear-gradient(to bottom,${s.map((x,i)=>`${x.color} ${i*100/n}% ${(i+1)*100/n}%`).join(",")});background-size:7px 100%;background-repeat:no-repeat;` : "";
+    const lbs = lb.length ? `<div class="lbs">${lb.map(lchip).join("")}</div>` : "";
+    h += `<tr data-k="${esc(k)}" data-n="${esc(r[NAME])}"${so?' class="sel"':""}${stl?` style="${stl}"`:""}><td class="c0"><input type="checkbox" class="rs" data-k="${esc(k)}"${so?" checked":""} title="Pilih baris ini"></td>`;
+    head.forEach(c => {
       if(c===SV_COL){
-        h += `<td class="c1"${stripe}><button class="sv${n?"":" empty"}" data-m="sv" data-k="${esc(k)}" data-n="${esc(r[NAME])}">${n ? s.map(chip).join("") : "Pilih survei ▾"}</button></td>`;
-      } else if(c===LB_COL){
-        h += `<td class="lbc"><button class="sv${lb.length?"":" empty"}" data-m="lb" data-k="${esc(k)}" data-n="${esc(r[NAME])}">${lb.length ? lb.map(lchip).join("") : "Tambah label ▾"}</button></td>`;
+        h += `<td class="c1" style="${wst(c)}${stripe}"><button class="sv${n?"":" empty"}" data-m="sv" data-k="${esc(k)}" data-n="${esc(r[NAME])}">${n ? s.map(chip).join("") : "Pilih survei ▾"}</button></td>`;
       } else if(c===NOTE_COL){
-        h += `<td class="nt"><input class="nti" maxlength="500" data-k="${esc(k)}" data-n="${esc(r[NAME])}" value="${esc(note)}" title="${esc(note)}" placeholder="Tambah catatan…"></td>`;
+        h += `<td class="nt" style="${wst(c)}"><input class="nti" maxlength="500" data-k="${esc(k)}" data-n="${esc(r[NAME])}" value="${esc(note)}" title="${esc(note)}" placeholder="Tambah catatan…"></td>`;
       } else {
-        const ok = isUrl(r._wa), w = c===waCol && ok, q = c===NAME && hasWA;
-        const inner = w ? `<a class="wa" href="${esc(r._wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`
-          : q ? `<div class="nmw">${ok ? `<a class="waq" href="${esc(r._wa)}" target="_blank" rel="noopener noreferrer" title="Chat WhatsApp ${esc(r[c])}"></a>` : '<span class="waq off"></span>'}<span class="nmt">${esc(r[c])}</span></div>`
-          : esc(r[c]);
-        h += `<td class="${c===NAME?"c2":""}" title="${esc(w ? r._wa : r[c])}">${inner}</td>`;
+        const ok = isUrl(r._wa), w = c===waCol && ok;
+        let inner;
+        if(w) inner = `<a class="wa" href="${esc(r._wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`;
+        else if(c===NAME){
+          const dot = hasWA ? (ok ? `<a class="waq" href="${esc(r._wa)}" target="_blank" rel="noopener noreferrer" title="Chat WhatsApp ${esc(r[c])}"></a>` : '<span class="waq off"></span>') : "";
+          inner = `<div class="nmw">${dot}<div class="nmx"><span class="nmt">${esc(r[c])}</span>${lbs}</div></div>`;
+        } else inner = esc(r[c]);
+        h += `<td class="${c===NAME?"c2":""}" style="${wst(c)}" title="${esc(w ? r._wa : r[c])}">${inner}</td>`;
       }
     });
     h += "</tr>";
@@ -428,6 +469,7 @@ function render(){
   h += "</tbody></table>";
   const st = $("wrap").scrollTop, sl = $("wrap").scrollLeft;
   $("wrap").innerHTML = h; $("wrap").scrollTop = st; $("wrap").scrollLeft = sl;
+  $("wrap").style.setProperty("--w1", (colW[SV_COL]||200)+"px");
   const nSel = view.filter(r => sel.has(keyOf(r))).length, sa = $("selAll");
   sa.checked = view.length > 0 && nSel === view.length; sa.indeterminate = nSel > 0 && nSel < view.length;
   const nL = all.length - rows.length, lul = nL ? ` · ${nL} Lulus PPPK disembunyikan` : "";
@@ -439,6 +481,7 @@ function render(){
 }
 
 $("wrap").addEventListener("click", e => {
+  if(noSort || e.target.closest(".rz")) return;
   const th = e.target.closest("thead tr:not(.f) th");
   if(th){ const c = th.dataset.s; if(!c) return; if(sortCol===c){ if(sortDir===1) sortDir=-1; else {sortCol=null; sortDir=1;} } else {sortCol=c; sortDir=1;} page=0; render(); return; }
   const m = e.target.closest("button.mf");
@@ -466,16 +509,40 @@ async function saveNoteFrom(t){
   catch(err){ if(before) notes[key] = before; else delete notes[key]; t.value = before || ""; t.title = before || ""; toast("Gagal menyimpan catatan: "+(err.message||err)); }
 }
 
+function fillPop(){
+  const K = KIND[popKind], s = K.map()[popKey] || [];
+  const title = popKind==="lb" ? `<div class="pt" title="${esc(popName)}">Label untuk ${esc(popName)}</div>` : "";
+  $("pop").innerHTML = title + (K.items().map((x,i) => `<label><input type="checkbox" data-i="${i}" ${s.includes(x.name)?"checked":""}><span class="dot" style="background:${x.color}"></span>${esc(x.name)}</label>`).join("")
+    || `<span class="sub">Belum ada ${K.noun}. Tambahkan di tab Pengaturan.</span>`);
+}
 function openPop(btn){
   popKind = btn.dataset.m || "sv"; popKey = btn.dataset.k; popName = btn.dataset.n;
-  const K = KIND[popKind], s = K.map()[popKey] || [];
-  $("pop").innerHTML = K.items().map((x,i) => `<label><input type="checkbox" data-i="${i}" ${s.includes(x.name)?"checked":""}><span class="dot" style="background:${x.color}"></span>${esc(x.name)}</label>`).join("")
-    || `<span class="sub">Belum ada ${K.noun}. Tambahkan di tab Pengaturan.</span>`;
+  fillPop();
   const r = btn.getBoundingClientRect(), p = $("pop");
   p.style.display = "block";
   p.style.left = Math.min(r.left, innerWidth-210) + "px";
   p.style.top = (r.bottom+4+p.offsetHeight > innerHeight ? Math.max(8, r.top-4-p.offsetHeight) : r.bottom+4) + "px";
 }
+function openLabelMenu(tr, x, y){
+  popKind = "lb"; popKey = tr.dataset.k; popName = tr.dataset.n; popAt = Date.now();
+  fillPop();
+  const p = $("pop"); p.style.display = "block";
+  p.style.left = Math.max(8, Math.min(x, innerWidth-p.offsetWidth-8)) + "px";
+  p.style.top = Math.max(8, y+p.offsetHeight > innerHeight ? y-p.offsetHeight : y) + "px";
+}
+$("wrap").addEventListener("contextmenu", e => {
+  const tr = e.target.closest("tbody tr");
+  if(!tr || e.target.closest("input.nti")) return; // menu bawaan tetap ada di kolom catatan untuk salin dan tempel
+  e.preventDefault(); openLabelMenu(tr, e.clientX, e.clientY);
+});
+// iOS tidak mengirim contextmenu, jadi tekan lama dibuat manual
+$("wrap").addEventListener("touchstart", e => {
+  const tr = e.target.closest("tbody tr");
+  if(!tr || e.target.closest("input,a,button")) return;
+  const t = e.touches[0];
+  lp = setTimeout(() => openLabelMenu(tr, t.clientX, t.clientY), 550);
+}, {passive:true});
+["touchmove", "touchend", "touchcancel"].forEach(ev => $("wrap").addEventListener(ev, () => clearTimeout(lp), {passive:true}));
 $("pop").addEventListener("change", async e => {
   if(e.target.dataset.i===undefined) return;
   const K = KIND[popKind], map = K.map(), x = K.items()[+e.target.dataset.i].name, key = popKey, name = popName;
@@ -523,9 +590,9 @@ $("mpop").addEventListener("click", e => {
   page = 0; fillMultiList(); render();
 });
 document.addEventListener("click", e => {
-  if(!e.target.closest("#mpop") && !e.target.closest("button.mf")) $("mpop").style.display = "none";
+  if(!e.target.closest("#mpop") && !e.target.closest("button.mf") && !e.target.closest("#bLbF")) $("mpop").style.display = "none";
 });
-document.addEventListener("click", e => { if(!e.target.closest("#pop") && !e.target.closest("button.sv")) $("pop").style.display = "none"; });
+document.addEventListener("click", e => { if(Date.now()-popAt > 400 && !e.target.closest("#pop") && !e.target.closest("button.sv")) $("pop").style.display = "none"; });
 $("wrap").addEventListener("scroll", () => { $("pop").style.display = "none"; $("mpop").style.display = "none"; });
 
 const snap = kind => KIND[kind].items().map(s => ({...s}));
@@ -624,9 +691,72 @@ $("colp").addEventListener("click", e => {
   const p = e.target.dataset.p; if(!p) return;
   if(p==="all") setVisible(() => true);
   else if(p==="name") setVisible(() => false);
+  else if(p==="width"){ colW = {}; saveWidths(); render(); }
   else if(p==="alamat") setVisible(c => c.toLowerCase().indexOf("alamat") === 0);
   else if(p==="kontak") setVisible(c => { const l = c.toLowerCase(); return l.indexOf("no telp") === 0 || l.indexOf("no. telp") === 0 || l.indexOf("email") === 0; });
 });
+
+function applyW(c, idx, w){
+  const t = $("wrap").querySelector("table"); if(!t) return;
+  [...t.rows].forEach(r => { const cell = r.cells[idx]; if(cell){ cell.style.width = cell.style.minWidth = cell.style.maxWidth = w + "px"; } });
+  if(c===SV_COL) $("wrap").style.setProperty("--w1", w + "px");
+}
+$("wrap").addEventListener("pointerdown", e => {
+  const hd = e.target.closest(".rz"); if(!hd) return;
+  e.preventDefault(); e.stopPropagation();
+  const th = hd.parentElement;
+  rz = { c: hd.dataset.rz, idx: th.cellIndex, x: e.clientX, w: th.getBoundingClientRect().width };
+  hd.setPointerCapture(e.pointerId); document.body.classList.add("rsz");
+});
+$("wrap").addEventListener("pointermove", e => {
+  if(!rz) return;
+  const w = Math.round(Math.min(900, Math.max(60, rz.w + e.clientX - rz.x)));
+  colW[rz.c] = w; applyW(rz.c, rz.idx, w);
+});
+const endRz = () => {
+  if(!rz) return;
+  rz = null; document.body.classList.remove("rsz"); saveWidths();
+  noSort = true; setTimeout(() => { noSort = false; }, 0); // klik susulan pada judul tidak boleh mengurutkan
+};
+$("wrap").addEventListener("pointerup", endRz); $("wrap").addEventListener("pointercancel", endRz);
+$("wrap").addEventListener("dblclick", e => {
+  const hd = e.target.closest(".rz"); if(!hd) return;
+  delete colW[hd.dataset.rz]; saveWidths(); render();
+});
+$("bLbF").onclick = e => { openMulti(e.currentTarget); e.stopPropagation(); };
+
+const areaKey = r => { const k = String(r[areaC.kec] || ""); return areaMode==="kec" ? k : k + "|" + String(r[areaC.desa] || ""); };
+function buildAreaColors(){
+  areaC = { kec: cols.find(c => /kecamatan/i.test(c)), desa: cols.find(c => /desa/i.test(c)) };
+  if(areaMode && !areaC[areaMode]) areaMode = "";
+  areaMap = {};
+  if(!areaMode) return;
+  const vals = [...new Set(all.map(r => areaKey(r)))].sort((a,b) => a.localeCompare(b, "id", {numeric:true}));
+  vals.forEach((v,i) => { areaMap[v] = `hsl(${Math.round(i*137.508) % 360}, 70%, 50%)`; }); // sudut emas agar warna bertetangga tetap berbeda
+}
+function paintArea(){
+  document.querySelectorAll("#areaSw button").forEach(b => {
+    b.classList.toggle("on", b.dataset.a===areaMode);
+    if(b.dataset.a) b.disabled = !areaC[b.dataset.a];
+  });
+}
+$("areaSw").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || b.disabled) return;
+  areaMode = b.dataset.a;
+  try{ localStorage.setItem("mitra_area", areaMode); }catch(err){}
+  buildAreaColors(); paintArea(); render();
+});
+
+const API_EXAMPLES = [["ping", "Cek koneksi"], ["mitra", "Semua mitra beserta status P3K, survei, label, catatan"], ["mitra&status=Lulus PPPK", "Filter menurut status P3K"],
+  ["mitra&key=SOBAT_ID", "Satu mitra"], ["survei", "Daftar survei dan penugasannya"], ["label", "Daftar label dan penempelannya"], ["catatan", "Catatan per mitra"]];
+function renderApi(url){
+  $("apiUrl").value = url || API || "";
+  $("apiList").innerHTML = API_EXAMPLES.map(([a, d]) => `<div><code>?action=${esc(a)}</code><span class="sub">${esc(d)}</span></div>`).join("");
+}
+$("apiCopy").onclick = async () => {
+  const v = $("apiUrl").value; if(!v) return toast("URL belum tersedia.");
+  try{ await navigator.clipboard.writeText(v); toast("URL disalin."); }catch(e){ $("apiUrl").select(); toast("Salin dengan Ctrl+C."); }
+};
 
 const refresh = () => curView==="p3k" ? renderP3k() : render();
 $("gq").addEventListener("input", e => { gq = e.target.value.trim().toLowerCase(); page = 0; refresh(); });
@@ -826,7 +956,7 @@ const showErr = t => { if(loading()) $("wrap").innerHTML = `<div class="msg">${e
 window.addEventListener("error", e => showErr(`Terjadi kesalahan skrip: ${e.message} (baris ${e.lineno})`));
 window.addEventListener("unhandledrejection", e => showErr(`Terjadi kesalahan: ${(e.reason && e.reason.message) || e.reason}`));
 setTimeout(() => showErr("Server belum merespons setelah 30 detik. Coba Muat ulang halaman; bila tetap sama, buka Apps Script → Executions untuk melihat galat getBootstrap."), 30000);
-if(typeof google === "undefined" || !google.script) showErr("Halaman ini harus dibuka lewat link web app Apps Script (…/exec), bukan sebagai file HTML biasa.");
+if(!HAS_GAS && !API) showErr("URL API belum diatur. Isi API_URL di index.html, atau buka halaman ini dengan tambahan ?api=URL_WEB_APP (…/exec).");
 
 dockVis();
 load();
